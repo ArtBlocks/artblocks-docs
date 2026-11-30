@@ -29,7 +29,7 @@ Studio projects are released on the Art Blocks platform at [artblocks.io](https:
 
 ## How to Apply
 
-Art Blocks curates Studio artists carefully. The acceptance rate is approximately 10%. Art Blocks looks for artists who demonstrate:
+Art Blocks curates Studio artists carefully. The acceptance rate is less than 5%. Art Blocks looks for artists who demonstrate:
 
 - **Innovation** — work that pushes the boundaries of what generative code can express
 - **Technical proficiency** — scripts that are robust, well-crafted, and ready for on-chain deployment
@@ -37,7 +37,7 @@ Art Blocks curates Studio artists carefully. The acceptance rate is approximatel
 
 **Apply at [artblocks.io/apply](https://artblocks.io/apply)**
 
-Applications are reviewed on a rolling basis. You'll receive feedback regardless of the outcome.
+Due to the limited number of Art Blocks Studio contracts being deployed at this time, we recommend checking out [ABX](https://abx.io), an open-source protocol built by the Art Blocks team that's open to anyone. With ABX you can release generative art as 1/1s, series, or editions on Ethereum and select L2s, with full control of your project's settings. See the [ABX guide to deploying an artwork](https://docs.abx.io/docs/using-abx/guides/deploy-a-digital-asset) to get started.
 
 ### Contact
 
