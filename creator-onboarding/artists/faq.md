@@ -20,7 +20,7 @@ Apply at [artblocks.io/apply](https://artblocks.io/apply). The acceptance rate i
 Innovation in how generative code expresses artistic ideas, technical proficiency, and conceptual depth. Art Blocks is interested in work that pushes the boundaries of what the medium can do — not just technically polished, but genuinely interesting.
 
 **I applied and haven't heard back. What should I do?**
-Art Blocks reviews applications as a team and may take several weeks. If it's been more than a month, feel free to follow up at [apply@artblocks.io](mailto:apply@artblocks.io).
+Due to the volume of applications, Art Blocks isn't able to respond to every applicant individually. If your work is a fit for Studio, the team will reach out. In the meantime, [ABX](https://abx.io) is open to anyone and lets you release your work right away.
 
 **Can I submit multiple projects for consideration at once?**
 Generally, start with your strongest project. Once accepted and your first project launches, you're welcome to discuss future projects.
