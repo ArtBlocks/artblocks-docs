@@ -49,7 +49,7 @@ The Art Blocks subgraph and API typically index new projects within a few minute
 ## Minting
 
 **What minters are available to Engine partners?**
-All globally approved minters from the shared Minter Suite: Set Price (ETH, ERC20, allowlist, token-holder gated), Dutch Auction (with/without settlement, exponential/linear), Ranked Auction (RAM), Serial English Auction (SEA), Minimum Price, and Polyptych. See the [Minters catalog](/developer/minter-suite/minters/).
+All globally approved minters from the shared Minter Suite: Set Price (ETH, ETH with PostParams, ERC20, allowlist, token-holder gated), Dutch Auction (with/without settlement, exponential/linear), Ranked Auction (RAM), Serial English Auction (SEA), Minimum Price, and Polyptych. See the [Minters catalog](/developer/minter-suite/minters/).
 
 **Can we use a custom minter?**
 Yes. Engine partners can add custom, one-off minters to their contracts. See [Custom Minters](/developer/minter-suite/custom-minters/) for the process. Custom minters are not indexed by the Art Blocks subgraph and must be configured via your own frontend or Etherscan.

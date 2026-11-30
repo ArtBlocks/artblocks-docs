@@ -15,6 +15,7 @@ A complete reference of all available minter types in the Art Blocks Shared Mint
 | Set Price – Allowlist | Fixed price, curated audience | None | High (allowlisted only) |
 | Set Price – Token Holder | Fixed price, holder-gated | None | Medium |
 | Set Price – ERC20 | Custom token payment | None | Low |
+| Set Price – ETH, with PostParams | Fixed price, collector sets PostParams at mint | None | Low |
 | Dutch Auction (w/ Settlement) | Fair price discovery, equalized price | High | High |
 | Dutch Auction (exponential) | Price discovery, variable final price | Medium | Medium |
 | Dutch Auction (linear) | Price discovery, variable final price | Medium | Medium |
@@ -74,6 +75,33 @@ Fixed price accepting any ERC-20 token. Useful for "mint pass" mechanics or cust
 - `price`: Price in ERC-20 token units
 - `currencyAddress`: ERC-20 contract address
 - `currencySymbol`: Display symbol
+
+---
+
+### `Set Price – ETH, with PostParams`
+
+Fixed price in ETH, where collectors set the token's [PostParams](/protocol/postparams/) in the same transaction that mints it. Artists can require specific PostParams to be set at mint, so every token starts with a collector-chosen value for them.
+
+**Best for:** Projects where the collector's choices are part of the work from the first render, such as a chosen palette, a scene, or a captured moment.
+
+**Key parameters:**
+- `price`: Price per token in wei
+- `requiredPMPKeys`: PostParam keys every collector must set when they mint. An empty list requires none.
+- `maxInvocations` (optional): Minter-level cap on total mints
+
+**Requirements:**
+- The project must attach the minter's PostParams contract as a Flex `contract` asset.
+- Each required key must be in the project's active PostParams config, use an authorization option that includes **Address**, have this minter as the authorized address, and have no lock date.
+- Other PostParams that authorize this minter's address and aren't locked may also be set at mint. Collectors can leave those unset.
+
+**Purchasing:**
+- Collectors mint with `purchaseWithPMPs(projectId, coreContract, pmpInputs)`, or `purchaseToWithPMPs(to, projectId, coreContract, pmpInputs)` to mint to another wallet.
+- While any key is required, plain `purchase` reverts. Every required key must be included, and a required string can't be empty.
+- On [artblocks.io](https://artblocks.io), collectors choose these values in checkout and preview them on a sample token before minting.
+
+!!!warning
+The minter checks required keys against the PostParams config at purchase time. Changing a required PostParam's type, authorization, or lock date after the sale opens can halt minting until the config or the required keys are fixed.
+!!!
 
 ---
 
