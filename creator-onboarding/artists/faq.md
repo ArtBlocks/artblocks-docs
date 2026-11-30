@@ -14,7 +14,7 @@ If you use the legacy dashboard, follow [Staging & Testing (Legacy)](/creator-on
 ## Application
 
 **How do I apply to Art Blocks?**
-Apply at [artblocks.io/apply](https://artblocks.io/apply). Applications are reviewed on a rolling basis. The acceptance rate is approximately 10%.
+Apply at [artblocks.io/apply](https://artblocks.io/apply). The acceptance rate is less than 5%.
 
 **What does Art Blocks look for?**
 Innovation in how generative code expresses artistic ideas, technical proficiency, and conceptual depth. Art Blocks is interested in work that pushes the boundaries of what the medium can do — not just technically polished, but genuinely interesting.
