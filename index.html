@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849457690714">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849478237286">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -47,11 +47,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="favicon.ico" />
-    <link href="resources/css/retype.css?v=4.6.0.849457690714" rel="stylesheet">
+    <link href="resources/css/retype.css?v=4.6.0.849478237286" rel="stylesheet">
 
-    <script data-cfasync="false" src="resources/js/config.js?v=4.6.0.849457690714" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="resources/js/config.js?v=4.6.0.849478237286" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="resources/js/lunr.js?v=4.6.0.849457690714" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="resources/js/lunr.js?v=4.6.0.849478237286" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="resources/js/prism.js?v=4.6.0.849478237286" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -211,6 +212,7 @@
 <li><a href="creator-onboarding/artists/flex-assets/">Decentralized storage assets</a> — IPFS and Arweave CIDs and gateway URLs for Engine Flex, with concrete examples</li>
 <li><a href="creator-onboarding/artists/creator-dashboard/">Creator Dashboard</a> — Stage, test, import, and launch a project</li>
 <li><a href="creator-onboarding/artists/creator-dashboard-help/">Creator Dashboard help</a> — Access, transaction, import, and output troubleshooting</li>
+<li><a href="creator-onboarding/artists/creator-cli/">Creator CLI</a> — Manage your projects from a terminal or an AI agent with <code translate="no" v-pre>ab-creator</code></li>
 <li><a href="creator-onboarding/artists/minters/">Minter guide</a> — Dutch auctions, RAM, allowlists, and more</li>
 <li><a href="creator-onboarding/artists/faq/">Artist FAQ</a></li>
 </ul>
@@ -232,6 +234,11 @@
 <pre translate="no" class="language-none"><code v-pre class="language-none">https://mcp.artblocks.io/mcp</code></pre>
 </doc-codeblock></div>
 <p>Connect in under 5 minutes. 21 tools. Ethereum, Arbitrum, and Base.</p>
+<p>Artists whose agents should manage their own projects can use the <a href="creator-onboarding/artists/creator-cli/">Art Blocks Creator CLI</a>. It plans each change, shows it to you, and sends it only when you approve:</p>
+<div id="ai-agents-welcome-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">npm install -g @artblocks/creator-cli
+ab-creator skill install</code></pre>
+</doc-codeblock></div>
 <hr>
 <p>For bugs or doc suggestions, <a href="https://github.com/ArtBlocks/artblocks-docs/issues" class="outbound" target="_blank" target="_blank"><span>file an issue</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a> or open a PR.</p>
 <figure class="content-center">
@@ -311,6 +318,6 @@
 
     <div id="retype-overlay-target"></div>
 
-        <script data-cfasync="false">window.__DOCS__ = { "title": "Welcome", isRoot: true, level: 0, icon: "file", hasPrism: false, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/readme.md" }</script>
+        <script data-cfasync="false">window.__DOCS__ = { "title": "Welcome", isRoot: true, level: 0, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/readme.md" }</script>
 </body>
 </html>

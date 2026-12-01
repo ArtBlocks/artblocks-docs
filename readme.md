@@ -36,6 +36,7 @@ Launching a project on Art Blocks Studio?
 - [Decentralized storage assets](/creator-onboarding/artists/flex-assets/) — IPFS and Arweave CIDs and gateway URLs for Engine Flex, with concrete examples
 - [Creator Dashboard](/creator-onboarding/artists/creator-dashboard/) — Stage, test, import, and launch a project
 - [Creator Dashboard help](/creator-onboarding/artists/creator-dashboard-help/) — Access, transaction, import, and output troubleshooting
+- [Creator CLI](/creator-onboarding/artists/creator-cli/) — Manage your projects from a terminal or an AI agent with `ab-creator`
 - [Minter guide](/creator-onboarding/artists/minters/) — Dutch auctions, RAM, allowlists, and more
 - [Artist FAQ](/creator-onboarding/artists/faq/)
 
@@ -60,6 +61,13 @@ https://mcp.artblocks.io/mcp
 ```
 
 Connect in under 5 minutes. 21 tools. Ethereum, Arbitrum, and Base.
+
+Artists whose agents should manage their own projects can use the [Art Blocks Creator CLI](/creator-onboarding/artists/creator-cli/). It plans each change, shows it to you, and sends it only when you approve:
+
+```sh
+npm install -g @artblocks/creator-cli
+ab-creator skill install
+```
 
 ---
 

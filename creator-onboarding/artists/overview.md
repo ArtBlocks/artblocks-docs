@@ -45,6 +45,7 @@ Build → Stage → Review → Launch
 
 - [Creator Dashboard guide](/creator-onboarding/artists/creator-dashboard/) — project setup, testing, import, and launch
 - [Creator Dashboard help](/creator-onboarding/artists/creator-dashboard-help/) — access, sync, import, and output troubleshooting
+- [Creator CLI](/creator-onboarding/artists/creator-cli/) — manage projects from a terminal or an AI agent with `ab-creator`
 - [Artist Staging](https://artist-staging.artblocks.io/) — testnet preview environment
 - MCP Server: `scaffold_artblocks_project` — generate a ready-to-run starter script in under a minute
 - Discord: `#artist-tech` and `#artist-general`
