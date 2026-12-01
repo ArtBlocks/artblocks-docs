@@ -10,6 +10,8 @@ Use Creator Dashboard V2 to take a project from a test environment to its produc
 
 This guide covers the journey. For specific failures and status messages, see [Creator Dashboard V2 Help](/creator-onboarding/artists/creator-dashboard-help/).
 
+To do the same work from a terminal or an AI agent, use the [Creator CLI](/creator-onboarding/artists/creator-cli/).
+
 ---
 
 ## Before You Start

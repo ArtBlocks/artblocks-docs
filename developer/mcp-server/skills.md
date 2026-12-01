@@ -62,6 +62,10 @@ After installing, reload Cursor (`Cmd+Shift+P` → "Reload Window") for skills t
 
 Each skill is a standalone markdown file — click any skill name above to read the full source.
 
+!!!info Managing your own projects?
+The skills above work with the MCP server. To let an agent update, mint and publish your own Art Blocks projects, install the [Creator CLI](/creator-onboarding/artists/creator-cli/) and its bundled skill with `npm install -g @artblocks/creator-cli` and `ab-creator skill install`.
+!!!
+
 ---
 
 ## Supported Agents
