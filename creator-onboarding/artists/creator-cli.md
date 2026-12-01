@@ -28,8 +28,7 @@ The full command and field reference is in the package README on [npm](https://w
 ## Before You Start
 
 - Node.js 22 or later.
-- An Art Blocks creator account. Sign in once at [create.artblocks.io](https://create.artblocks.io) to make sure it works.
-- A wallet linked to that account. On testnet it needs Sepolia ETH. On mainnet it needs ETH on the project's chain for gas and the mint price.
+- A wallet. On testnet it needs Sepolia ETH. On mainnet it needs ETH on the project's chain for gas and the mint price.
 
 The CLI works on projects that already exist. On testnet it can also create a practice project for you. A new mainnet project is still added by the admin of the contract it goes on: Art Blocks on Art Blocks' own contracts, or the studio or partner that runs the contract.
 
@@ -64,7 +63,7 @@ Testnet and mainnet have separate logins. Log in to each one you use.
 auth login → inspect → plan → execute → preview → mint
 ```
 
-1. **Log in.** The command prints a link and a code. Open the link, check the code, and approve.
+1. **Log in.** The command prints a link and a code. Open the link, check the code, sign in with your wallet, and approve. If you don't have an Art Blocks account yet, signing in creates one.
 
    ```sh
    ab-creator auth login --environment artist-staging
