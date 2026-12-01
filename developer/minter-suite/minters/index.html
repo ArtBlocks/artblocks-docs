@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849370554149">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849457690714">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -41,11 +41,11 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../../favicon.ico" />
-    <link href="../../../resources/css/retype.css?v=4.6.0.849370554149" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.849457690714" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849370554149" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.849457690714" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849370554149" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.849457690714" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -213,6 +213,7 @@
 | Set Price – Allowlist | Fixed price, curated audience | None | High (allowlisted only) |
 | Set Price – Token Holder | Fixed price, holder-gated | None | Medium |
 | Set Price – ERC20 | Custom token payment | None | Low |
+| Set Price – ETH, with PostParams | Fixed price, collector sets PostParams at mint | None | Low |
 | Dutch Auction (w/ Settlement) | Fair price discovery, equalized price | High | High |
 | Dutch Auction (exponential) | Price discovery, variable final price | Medium | Medium |
 | Dutch Auction (linear) | Price discovery, variable final price | Medium | Medium |
@@ -254,6 +255,12 @@
 <tr>
 <td>Set Price – ERC20</td>
 <td>Custom token payment</td>
+<td>None</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Set Price – ETH, with PostParams</td>
+<td>Fixed price, collector sets PostParams at mint</td>
 <td>None</td>
 <td>Low</td>
 </tr>
@@ -353,6 +360,44 @@
 <li><code translate="no" v-pre>currencyAddress</code>: ERC-20 contract address</li>
 <li><code translate="no" v-pre>currencySymbol</code>: Display symbol</li>
 </ul>
+<hr>
+<h3 id="set-price--eth-with-postparams"><code translate="no" v-pre>Set Price – ETH, with PostParams</code></h3>
+<p>Fixed price in ETH, where collectors set the token&#x27;s <a href="../../../protocol/postparams/">PostParams</a> in the same transaction that mints it. Artists can require specific PostParams to be set at mint, so every token starts with a collector-chosen value for them.</p>
+<p><strong>Best for:</strong> Projects where the collector&#x27;s choices are part of the work from the first render, such as a chosen palette, a scene, or a captured moment.</p>
+<p><strong>Key parameters:</strong></p>
+<ul>
+<li><code translate="no" v-pre>price</code>: Price per token in wei</li>
+<li><code translate="no" v-pre>requiredPMPKeys</code>: PostParam keys every collector must set when they mint. An empty list requires none.</li>
+<li><code translate="no" v-pre>maxInvocations</code> (optional): Minter-level cap on total mints</li>
+</ul>
+<p><strong>Requirements:</strong></p>
+<ul>
+<li>The project must attach the minter&#x27;s PostParams contract as a Flex <code translate="no" v-pre>contract</code> asset.</li>
+<li>Each required key must be in the project&#x27;s active PostParams config, use an authorization option that includes <strong>Address</strong>, have this minter as the authorized address, and have no lock date.</li>
+<li>Other PostParams that authorize this minter&#x27;s address and aren&#x27;t locked may also be set at mint. Collectors can leave those unset.</li>
+</ul>
+<p><strong>Purchasing:</strong></p>
+<ul>
+<li>Collectors mint with <code translate="no" v-pre>purchaseWithPMPs(projectId, coreContract, pmpInputs)</code>, or <code translate="no" v-pre>purchaseToWithPMPs(to, projectId, coreContract, pmpInputs)</code> to mint to another wallet.</li>
+<li>While any key is required, plain <code translate="no" v-pre>purchase</code> reverts. Every required key must be included, and a required string can&#x27;t be empty.</li>
+<li>On <a href="https://artblocks.io" class="outbound" target="_blank"><span>artblocks.io</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a>, collectors choose these values in checkout and preview them on a sample token before minting.</li>
+</ul>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-warning" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M22.48 15.59L14.01 1.45A2.968 2.968 0 0012.16.09c-.78-.19-1.58-.07-2.27.35-.41.25-.76.6-1.01 1.01v.01L.4 15.6c-.83 1.43-.33 3.27 1.1 4.1.45.26.95.4 1.48.4h16.95c.8-.01 1.55-.33 2.11-.9.56-.57.87-1.33.86-2.13a3.04 3.04 0 00-.42-1.48zm-1.87 2.21c-.19.19-.44.3-.69.3H2.99c-.17 0-.34-.05-.49-.13a.992.992 0 01-.37-1.35L10.6 2.48c.08-.14.2-.25.34-.33a.992.992 0 011.37.33l8.46 14.13c.09.15.13.32.13.49 0 .26-.1.51-.29.7z"></path>
+                    <path d="M11.45 12.1c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .56.45 1 1 1zM11.46 14.1c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+<p>The minter checks required keys against the PostParams config at purchase time. Changing a required PostParam&#x27;s type, authorization, or lock date after the sale opens can halt minting until the config or the required keys are fixed.</p>
+        </div>
+    </div>
+</div>
 <hr>
 <h2 id="dutch-auction-minters">Dutch Auction Minters</h2>
 <h3 id="dutch-auction-w-settlement--exponential-price-decrease"><code translate="no" v-pre>Dutch Auction (w/ Settlement) – exponential price decrease</code></h3>
@@ -481,6 +526,16 @@
                 <span class="card-compact-title">Minter Suite Overview</span>
             </div>
             <p class="card-compact-description">Art Blocks Minter Suite overview — design principles, architecture, and fairness framework.</p>
+        </div>
+    </a>
+</div>
+<div class="card-compact-container">
+    <a href="/protocol/postparams/" class="group card-compact no-link">
+        <div class="card-compact-body">
+            <div class="card-compact-header">
+                <span class="card-compact-title">PostParams</span>
+            </div>
+            <p class="card-compact-description">PostParams — on-chain configurable parameters that let artworks evolve after minting.</p>
         </div>
     </a>
 </div>

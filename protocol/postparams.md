@@ -216,6 +216,17 @@ Token owners can configure PostParams for their tokens on [artblocks.io](https:/
 3. Preview changes before committing them to the blockchain
 4. Submit the transaction to permanently record the changes as part of the token's provenance
 
+## Setting PostParams at Mint
+
+With the [Set Price – ETH, with PostParams](/developer/minter-suite/minters/) minter, collectors can set PostParams in the same transaction that mints their token:
+
+- **Required PostParams**: The artist can require specific PostParams, and every collector must set them to mint.
+- **Optional PostParams**: Any other PostParam that authorizes the minter's address and isn't locked can also be set at mint.
+
+To be settable at mint, a PostParam needs an authorization option that includes **Address**, with the minter as the authorized address. A required PostParam also can't have a lock date. On [artblocks.io](https://artblocks.io), collectors choose their values in checkout and preview them on a sample token. The preview uses a random hash, since the real token hash is only set when the token is minted.
+
+After minting, PostParams can still be changed on the token page by whoever their authorization allows.
+
 ## PostParams as Token Features
 
 PostParams may be integrated into your token features logic in two ways:
