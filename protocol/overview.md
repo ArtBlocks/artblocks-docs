@@ -46,6 +46,8 @@ The [Art Blocks On-Chain Generator](/protocol/on-chain-generator/) is a smart co
 
 This means any Art Blocks token can be reproduced with a single call to a smart contract — no Art Blocks servers required.
 
+The open-source [on-chain generator viewer](/protocol/on-chain-generator/#viewing-tokens) renders any token this way, and is itself stored on Ethereum with [ABX FS](https://docs.fs.abx.io).
+
 ### The Dependency Registry
 
 The [Art Blocks Dependency Registry](https://github.com/ArtBlocks/artblocks-contracts/blob/main/packages/contracts/README.md#dependencyregistry) is a fully on-chain software registry of the JavaScript library releases Art Blocks projects use. A library is on chain when the registry records its ABX FS file: the release, gzip-compressed and stored on [ABX FS](https://docs.fs.abx.io), Art Blocks' permissionless, immutable on-chain file system. Every library used by the first 500 Art Blocks Curated projects is on chain this way, so those projects can always generate their outputs without relying on any CDN.
