@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850078360407">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850582495829">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -41,12 +41,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../favicon.ico" />
-    <link href="../../resources/css/retype.css?v=4.6.0.850078360407" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850582495829" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850078360407" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850582495829" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850078360407" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850078360407" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850582495829" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850582495829" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -204,10 +204,11 @@
 <h2 id="html-document-structure">HTML Document Structure</h2>
 <p>The Generator builds an HTML document that includes, in order:</p>
 <ol>
-<li>Dependency Registry script tags (if any registered deps are configured as FLEX dependencies)</li>
-<li>The library CDN script tag for the project&#x27;s chosen library (p5.js, Three.js, etc.), or an import map for module-based libraries</li>
-<li>The <code translate="no" v-pre>tokenData</code> object injection</li>
 <li>CSS styles for full-viewport canvas rendering</li>
+<li>The <code translate="no" v-pre>tokenData</code> object injection</li>
+<li>Script tags for any Dependency Registry libraries a FLEX project adds as external asset dependencies</li>
+<li>The project&#x27;s library (p5.js, Three.js, etc.). When the library is on chain, the generator inlines its gzip-compressed ABX FS file; otherwise it adds a script tag for the library&#x27;s preferred CDN. Module-based libraries are reached through an import map (see below).</li>
+<li>A small script that decompresses inlined libraries before anything else runs</li>
 <li>A <code translate="no" v-pre>&lt;canvas&gt;</code> element (for vanilla JS projects)</li>
 <li>The artist&#x27;s on-chain project script</li>
 </ol>
@@ -215,7 +216,11 @@
 <div id="html-document-structure-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-markup"><code v-pre class="language-markup">&lt;html&gt;
   &lt;head&gt;
-    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js&quot;&gt;&lt;/script&gt;
+    &lt;style&gt;
+      html { height: 100%; }
+      body { min-height: 100%; margin: 0; padding: 0; }
+      canvas { padding: 0; margin: auto; display: block; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+    &lt;/style&gt;
     &lt;script&gt;
       let tokenData = {
         hash: &quot;0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef&quot;,
@@ -225,14 +230,12 @@
         preferredArweaveGateway: &quot;https://arweave.net/&quot;
       };
     &lt;/script&gt;
-    &lt;style&gt;
-      html { height: 100%; }
-      body { min-height: 100%; margin: 0; padding: 0; }
-      canvas { padding: 0; margin: auto; display: block; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
-    &lt;/style&gt;
   &lt;/head&gt;
   &lt;body&gt;
-    &lt;canvas&gt;&lt;/canvas&gt;
+    &lt;!-- p5.js 1.9.0, inlined from its ABX FS file (gzip, base64) --&gt;
+    &lt;script type=&quot;text/javascript+gzip&quot; src=&quot;data:text/javascript;base64,H4sI...&quot;&gt;&lt;/script&gt;
+    &lt;!-- decompresses the library above before the artist's script runs --&gt;
+    &lt;script src=&quot;data:text/javascript;base64,...&quot;&gt;&lt;/script&gt;
     &lt;script&gt;
       /* Artist's script injected here */
     &lt;/script&gt;
@@ -308,21 +311,22 @@
 </retype-table>
 <p>For a practical, artist-facing walkthrough of defining IPFS/Arweave CIDs, configuring preferred gateway URLs, and uploading assets, see <a href="../../creator-onboarding/artists/flex-assets/">Decentralized Storage Assets</a>.</p>
 <h3 id="module-based-libraries-threejs-v0161">Module-Based Libraries (Three.js v0.161+)</h3>
-<p>For module-based dependencies like Three.js v0.167.0, the generator injects an import map instead of a script tag, and wraps the art script in <code translate="no" v-pre>&lt;script type=&quot;module&quot;&gt;</code>:</p>
+<p>For module-based dependencies like Three.js v0.167.0, the generator wraps the art script in <code translate="no" v-pre>&lt;script type=&quot;module&quot;&gt;</code> and reaches the library through an import map. When the module is on chain, the page carries its gzip-compressed ABX FS file and builds the import map from it before the art script runs:</p>
 <div id="module-based-libraries-threejs-v0161-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-markup"><code v-pre class="language-markup">&lt;script type=&quot;importmap&quot;&gt;
-  { &quot;imports&quot;: { &quot;three&quot;: &quot;https://cdn.../three.module.min.js&quot; } }
-&lt;/script&gt;
+<pre translate="no" class="language-markup"><code v-pre class="language-markup">&lt;script type=&quot;application/gzip&quot; data-module=&quot;three&quot;&gt;H4sI...&lt;/script&gt;
+&lt;!-- decompresses the module and adds {&quot;imports&quot;: {&quot;three&quot;: &quot;data:text/javascript;base64,...&quot;}} --&gt;
+&lt;script&gt;...&lt;/script&gt;
 &lt;script type=&quot;module&quot;&gt;
   import * as THREE from 'three'
   // artist's script
 &lt;/script&gt;</code></pre>
 </doc-codeblock></div>
+<p>When the module is not on chain, the import map points at the library&#x27;s preferred CDN instead.</p>
 <hr>
 <h2 id="the-on-chain-generator">The On-Chain Generator</h2>
 <p>The <a href="https://etherscan.io/address/0x953D288708bB771F969FCfD9BA0819eF506Ac718#readProxyContract" class="outbound" target="_blank"><span>Art Blocks On-Chain Generator</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a> is a smart contract that performs the HTML assembly entirely from blockchain data. It was deployed to give Art Blocks tokens permanent, infrastructure-independent viewability.</p>
 <p>Previously, viewing an Art Blocks piece required a centralized generator service to assemble the HTML. The on-chain generator removes that dependency: anyone can retrieve any Art Blocks artwork with a single call to the smart contract — no servers required.</p>
-<p>The generator currently supports approximately 90% of all Art Blocks flagship projects fully on-chain, with the remaining ~10% referencing widely-distributed CDN packages.</p>
+<p>Fourteen libraries in the Dependency Registry are stored on chain as ABX FS files, including every library used by the first 500 Art Blocks projects, so those projects render from the blockchain alone. The <doc-anchor-trigger to="#supported-script-types--dependency-versions">supported versions table</doc-anchor-trigger> shows which versions are on chain.</p>
 <h3 id="how-it-works">How It Works</h3>
 <p>The generator orchestrates three on-chain components:</p>
 <ul>
@@ -343,24 +347,62 @@
 <li>The returned HTML is complete and self-contained — paste it into a browser to view the artwork.</li>
 </ol>
 <p>For a base64-encoded data URI (paste directly in browser address bar), call <code translate="no" v-pre>getTokenHtmlBase64EncodedDataUri</code> instead.</p>
-<p>An open-source viewer that streamlines this process is available at <a href="https://github.com/ArtBlocks/on-chain-generator-viewer" class="outbound" target="_blank"><span>github.com/ArtBlocks/on-chain-generator-viewer</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a>.</p>
+<h3 id="viewing-tokens">Viewing Tokens</h3>
+<p>The open-source <a href="https://github.com/ArtBlocks/on-chain-generator-viewer" class="outbound" target="_blank"><span>on-chain generator viewer</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a> streamlines this process: choose a contract, project and token, and it renders the artwork from a single call to the generator.</p>
+<ul>
+<li><strong>On Ethereum:</strong> the viewer itself is stored on Ethereum with <a href="https://docs.fs.abx.io" class="outbound" target="_blank"><span>ABX FS</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a>, at <a href="https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/" class="outbound" target="_blank"><span>1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a>. Every file it serves is read from the chain. See its <a href="https://fs.abx.io/projects/1/0x2380ecc56b74eccb52f6aeac7590024c9e7fe8fe/1" class="outbound" target="_blank"><span>project on fs.abx.io</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a>.</li>
+<li><strong>Hosted:</strong> <a href="https://onchain-generator.artblocks.io/" class="outbound" target="_blank"><span>onchain-generator.artblocks.io</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a></li>
+</ul>
+<p>Both show whether each project is fully on chain.</p>
+<h3 id="checking-whether-a-project-is-fully-on-chain">Checking Whether a Project Is Fully On Chain</h3>
+<p>Call <code translate="no" v-pre>getOnChainStatus</code> with the core contract and project ID. It returns three values:</p>
+<retype-table copy-text="| Value | Meaning |
+|---|---|
+| `dependencyFullyOnChain` | The project's library is stored on chain, or the project's script type loads no library (`js`, `svg`, `custom`). |
+| `injectsDecentralizedStorageNetworkAssets` | The project loads IPFS or Arweave assets (Engine Flex). |
+| `hasOffChainFlexDepRegDependencies` | The project adds a Dependency Registry library as a Flex asset that is not on chain. |">
+<div class="table-wrapper scrollbar overflow-hidden">
+<table class="comfortable">
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code translate="no" v-pre>dependencyFullyOnChain</code></td>
+<td>The project&#x27;s library is stored on chain, or the project&#x27;s script type loads no library (<code translate="no" v-pre>js</code>, <code translate="no" v-pre>svg</code>, <code translate="no" v-pre>custom</code>).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>injectsDecentralizedStorageNetworkAssets</code></td>
+<td>The project loads IPFS or Arweave assets (Engine Flex).</td>
+</tr>
+<tr>
+<td><code translate="no" v-pre>hasOffChainFlexDepRegDependencies</code></td>
+<td>The project adds a Dependency Registry library as a Flex asset that is not on chain.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</retype-table>
 <hr>
 <h2 id="supported-script-types--dependency-versions">Supported Script Types &amp; Dependency Versions</h2>
-<p>The project&#x27;s script type and dependency version are set in the Art Blocks Creator Dashboard and determine which library the generator loads. All available libraries are registered in the Art Blocks Dependency Registry.</p>
-<retype-table copy-text="| Script Type | Library | Versions | Notes |
-|---|---|---|---|
-| `js` | None (vanilla) | — | Canvas API, raw WebGL, SVG |
-| `p5js` | p5.js | 1.0.0, 1.9.0, 1.11.11 | `setup()` and `draw()` called automatically |
-| `threejs` | Three.js | 0.124.0, 0.160.0, 0.167.0 | v0.161+ uses ES module import maps |
-| `regl` | regl | 2.1.0 | WebGL wrapper |
-| `tonejs` | Tone.js | 14.8.15 | Audio synthesis |
-| `svg` | None | — | SVG-based output |
-| `paperjs` | Paper.js | 0.12.15 | Vector graphics |
-| `zdog` | Zdog | 1.1.2 | Pseudo-3D illustration |
-| `babylonjs` | Babylon.js | 5.0.0, 6.36.0 | 3D engine |
-| `aframe` | A-Frame | 1.2.0, 1.5.0 | WebVR/WebXR |
-| `processing` | Processing.js | 1.4.6 | Processing port |
-| `custom` | User-defined | — | No wrapper template, full control |">
+<p>The project&#x27;s script type and dependency version are set in the Art Blocks Creator Dashboard and determine which library the generator loads. Libraries are registered in the Art Blocks Dependency Registry, which records an ABX FS file for each version stored on chain.</p>
+<retype-table copy-text="| Script Type | Library | Versions | On chain | Notes |
+|---|---|---|---|---|
+| `js` | None (vanilla) | — | Nothing to load | Canvas API, raw WebGL, SVG |
+| `p5js` | p5.js | 1.0.0, 1.9.0, 1.11.11 | 1.0.0, 1.9.0 | `setup()` and `draw()` called automatically |
+| `threejs` | Three.js | 0.124.0, 0.160.0, 0.167.0 | All | v0.161+ uses ES module import maps |
+| `regl` | regl | 2.1.0 | All | WebGL wrapper |
+| `tonejs` | Tone.js | 14.8.15 | All | Audio synthesis |
+| `svg` | None | — | Nothing to load | SVG-based output |
+| `paperjs` | Paper.js | 0.12.15 | All | Vector graphics |
+| `zdog` | Zdog | 1.1.2 | All | Pseudo-3D illustration |
+| `babylonjs` | Babylon.js | 5.0.0, 6.36.0 | 5.0.0 | 3D engine |
+| `aframe` | A-Frame | 1.2.0, 1.5.0 | 1.2.0 | WebVR/WebXR |
+| `processing` | Processing.js | 1.4.6 | All | Processing port |
+| `custom` | User-defined | — | Nothing to load | No wrapper template, full control |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -368,6 +410,7 @@
 <th>Script Type</th>
 <th>Library</th>
 <th>Versions</th>
+<th>On chain</th>
 <th>Notes</th>
 </tr>
 </thead>
@@ -376,72 +419,84 @@
 <td><code translate="no" v-pre>js</code></td>
 <td>None (vanilla)</td>
 <td>—</td>
+<td>Nothing to load</td>
 <td>Canvas API, raw WebGL, SVG</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>p5js</code></td>
 <td>p5.js</td>
 <td>1.0.0, 1.9.0, 1.11.11</td>
+<td>1.0.0, 1.9.0</td>
 <td><code translate="no" v-pre>setup()</code> and <code translate="no" v-pre>draw()</code> called automatically</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>threejs</code></td>
 <td>Three.js</td>
 <td>0.124.0, 0.160.0, 0.167.0</td>
+<td>All</td>
 <td>v0.161+ uses ES module import maps</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>regl</code></td>
 <td>regl</td>
 <td>2.1.0</td>
+<td>All</td>
 <td>WebGL wrapper</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>tonejs</code></td>
 <td>Tone.js</td>
 <td>14.8.15</td>
+<td>All</td>
 <td>Audio synthesis</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>svg</code></td>
 <td>None</td>
 <td>—</td>
+<td>Nothing to load</td>
 <td>SVG-based output</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>paperjs</code></td>
 <td>Paper.js</td>
 <td>0.12.15</td>
+<td>All</td>
 <td>Vector graphics</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>zdog</code></td>
 <td>Zdog</td>
 <td>1.1.2</td>
+<td>All</td>
 <td>Pseudo-3D illustration</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>babylonjs</code></td>
 <td>Babylon.js</td>
 <td>5.0.0, 6.36.0</td>
+<td>5.0.0</td>
 <td>3D engine</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>aframe</code></td>
 <td>A-Frame</td>
 <td>1.2.0, 1.5.0</td>
+<td>1.2.0</td>
 <td>WebVR/WebXR</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>processing</code></td>
 <td>Processing.js</td>
 <td>1.4.6</td>
+<td>All</td>
 <td>Processing port</td>
 </tr>
 <tr>
 <td><code translate="no" v-pre>custom</code></td>
 <td>User-defined</td>
 <td>—</td>
+<td>Nothing to load</td>
 <td>No wrapper template, full control</td>
 </tr>
 </tbody>
