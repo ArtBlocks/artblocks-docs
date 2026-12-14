@@ -113,7 +113,7 @@ Let's review an example of how to retrieve the html that allows your browser to 
 
 ![onChainHtmlBase64](/static/onChainSquig.png)
 
-This process of retrieving and viewing tokens is streamlined in our open source [on-chain generator viewer](https://github.com/ArtBlocks/on-chain-generator-viewer)
+This process of retrieving and viewing tokens is streamlined in our open source [on-chain generator viewer](https://github.com/ArtBlocks/on-chain-generator-viewer). The viewer is itself stored on Ethereum with ABX FS, at [1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app](https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/), and is also hosted at [onchain-generator.artblocks.io](https://onchain-generator.artblocks.io/).
 
 ## On-Chain Script Example
 

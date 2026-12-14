@@ -15,19 +15,24 @@ For the full technical specification for building Art Blocks projects, see the [
 
 The Generator builds an HTML document that includes, in order:
 
-1. Dependency Registry script tags (if any registered deps are configured as FLEX dependencies)
-2. The library CDN script tag for the project's chosen library (p5.js, Three.js, etc.), or an import map for module-based libraries
-3. The `tokenData` object injection
-4. CSS styles for full-viewport canvas rendering
-5. A `<canvas>` element (for vanilla JS projects)
-6. The artist's on-chain project script
+1. CSS styles for full-viewport canvas rendering
+2. The `tokenData` object injection
+3. Script tags for any Dependency Registry libraries a FLEX project adds as external asset dependencies
+4. The project's library (p5.js, Three.js, etc.). When the library is on chain, the generator inlines its gzip-compressed ABX FS file; otherwise it adds a script tag for the library's preferred CDN. Module-based libraries are reached through an import map (see below).
+5. A small script that decompresses inlined libraries before anything else runs
+6. A `<canvas>` element (for vanilla JS projects)
+7. The artist's on-chain project script
 
 The resulting HTML looks roughly like:
 
 ```html
 <html>
   <head>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <style>
+      html { height: 100%; }
+      body { min-height: 100%; margin: 0; padding: 0; }
+      canvas { padding: 0; margin: auto; display: block; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+    </style>
     <script>
       let tokenData = {
         hash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
@@ -37,14 +42,12 @@ The resulting HTML looks roughly like:
         preferredArweaveGateway: "https://arweave.net/"
       };
     </script>
-    <style>
-      html { height: 100%; }
-      body { min-height: 100%; margin: 0; padding: 0; }
-      canvas { padding: 0; margin: auto; display: block; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
-    </style>
   </head>
   <body>
-    <canvas></canvas>
+    <!-- p5.js 1.9.0, inlined from its ABX FS file (gzip, base64) -->
+    <script type="text/javascript+gzip" src="data:text/javascript;base64,H4sI..."></script>
+    <!-- decompresses the library above before the artist's script runs -->
+    <script src="data:text/javascript;base64,..."></script>
     <script>
       /* Artist's script injected here */
     </script>
@@ -103,17 +106,19 @@ For a practical, artist-facing walkthrough of defining IPFS/Arweave CIDs, config
 
 ### Module-Based Libraries (Three.js v0.161+)
 
-For module-based dependencies like Three.js v0.167.0, the generator injects an import map instead of a script tag, and wraps the art script in `<script type="module">`:
+For module-based dependencies like Three.js v0.167.0, the generator wraps the art script in `<script type="module">` and reaches the library through an import map. When the module is on chain, the page carries its gzip-compressed ABX FS file and builds the import map from it before the art script runs:
 
 ```html
-<script type="importmap">
-  { "imports": { "three": "https://cdn.../three.module.min.js" } }
-</script>
+<script type="application/gzip" data-module="three">H4sI...</script>
+<!-- decompresses the module and adds {"imports": {"three": "data:text/javascript;base64,..."}} -->
+<script>...</script>
 <script type="module">
   import * as THREE from 'three'
   // artist's script
 </script>
 ```
+
+When the module is not on chain, the import map points at the library's preferred CDN instead.
 
 ---
 
@@ -123,7 +128,7 @@ The [Art Blocks On-Chain Generator](https://etherscan.io/address/0x953D288708bB7
 
 Previously, viewing an Art Blocks piece required a centralized generator service to assemble the HTML. The on-chain generator removes that dependency: anyone can retrieve any Art Blocks artwork with a single call to the smart contract — no servers required.
 
-The generator currently supports approximately 90% of all Art Blocks flagship projects fully on-chain, with the remaining ~10% referencing widely-distributed CDN packages.
+Fourteen libraries in the Dependency Registry are stored on chain as ABX FS files, including every library used by the first 500 Art Blocks projects, so those projects render from the blockchain alone. The [supported versions table](#supported-script-types--dependency-versions) shows which versions are on chain.
 
 ### How It Works
 
@@ -145,28 +150,45 @@ To get the browser-viewable HTML for Chromie Squiggle #0:
 
 For a base64-encoded data URI (paste directly in browser address bar), call `getTokenHtmlBase64EncodedDataUri` instead.
 
-An open-source viewer that streamlines this process is available at [github.com/ArtBlocks/on-chain-generator-viewer](https://github.com/ArtBlocks/on-chain-generator-viewer).
+### Viewing Tokens
+
+The open-source [on-chain generator viewer](https://github.com/ArtBlocks/on-chain-generator-viewer) streamlines this process: choose a contract, project and token, and it renders the artwork from a single call to the generator.
+
+- **On Ethereum:** the viewer itself is stored on Ethereum with [ABX FS](https://docs.fs.abx.io), at [1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app](https://1-2380ecc56b74eccb52f6aeac7590024c9e7fe8fe-1.abxfs.app/). Every file it serves is read from the chain. See its [project on fs.abx.io](https://fs.abx.io/projects/1/0x2380ecc56b74eccb52f6aeac7590024c9e7fe8fe/1).
+- **Hosted:** [onchain-generator.artblocks.io](https://onchain-generator.artblocks.io/)
+
+Both show whether each project is fully on chain.
+
+### Checking Whether a Project Is Fully On Chain
+
+Call `getOnChainStatus` with the core contract and project ID. It returns three values:
+
+| Value | Meaning |
+|---|---|
+| `dependencyFullyOnChain` | The project's library is stored on chain, or the project's script type loads no library (`js`, `svg`, `custom`). |
+| `injectsDecentralizedStorageNetworkAssets` | The project loads IPFS or Arweave assets (Engine Flex). |
+| `hasOffChainFlexDepRegDependencies` | The project adds a Dependency Registry library as a Flex asset that is not on chain. |
 
 ---
 
 ## Supported Script Types & Dependency Versions
 
-The project's script type and dependency version are set in the Art Blocks Creator Dashboard and determine which library the generator loads. All available libraries are registered in the Art Blocks Dependency Registry.
+The project's script type and dependency version are set in the Art Blocks Creator Dashboard and determine which library the generator loads. Libraries are registered in the Art Blocks Dependency Registry, which records an ABX FS file for each version stored on chain.
 
-| Script Type | Library | Versions | Notes |
-|---|---|---|---|
-| `js` | None (vanilla) | — | Canvas API, raw WebGL, SVG |
-| `p5js` | p5.js | 1.0.0, 1.9.0, 1.11.11 | `setup()` and `draw()` called automatically |
-| `threejs` | Three.js | 0.124.0, 0.160.0, 0.167.0 | v0.161+ uses ES module import maps |
-| `regl` | regl | 2.1.0 | WebGL wrapper |
-| `tonejs` | Tone.js | 14.8.15 | Audio synthesis |
-| `svg` | None | — | SVG-based output |
-| `paperjs` | Paper.js | 0.12.15 | Vector graphics |
-| `zdog` | Zdog | 1.1.2 | Pseudo-3D illustration |
-| `babylonjs` | Babylon.js | 5.0.0, 6.36.0 | 3D engine |
-| `aframe` | A-Frame | 1.2.0, 1.5.0 | WebVR/WebXR |
-| `processing` | Processing.js | 1.4.6 | Processing port |
-| `custom` | User-defined | — | No wrapper template, full control |
+| Script Type | Library | Versions | On chain | Notes |
+|---|---|---|---|---|
+| `js` | None (vanilla) | — | Nothing to load | Canvas API, raw WebGL, SVG |
+| `p5js` | p5.js | 1.0.0, 1.9.0, 1.11.11 | 1.0.0, 1.9.0 | `setup()` and `draw()` called automatically |
+| `threejs` | Three.js | 0.124.0, 0.160.0, 0.167.0 | All | v0.161+ uses ES module import maps |
+| `regl` | regl | 2.1.0 | All | WebGL wrapper |
+| `tonejs` | Tone.js | 14.8.15 | All | Audio synthesis |
+| `svg` | None | — | Nothing to load | SVG-based output |
+| `paperjs` | Paper.js | 0.12.15 | All | Vector graphics |
+| `zdog` | Zdog | 1.1.2 | All | Pseudo-3D illustration |
+| `babylonjs` | Babylon.js | 5.0.0, 6.36.0 | 5.0.0 | 3D engine |
+| `aframe` | A-Frame | 1.2.0, 1.5.0 | 1.2.0 | WebVR/WebXR |
+| `processing` | Processing.js | 1.4.6 | All | Processing port |
+| `custom` | User-defined | — | Nothing to load | No wrapper template, full control |
 
 ---
 
