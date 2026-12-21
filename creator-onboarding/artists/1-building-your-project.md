@@ -172,7 +172,7 @@ All libraries must be from the Art Blocks Dependency Registry. Current supported
 - **p5.js** — v1.0.0, v1.9.0, v1.11.11
 - **Three.js** — v0.124.0, v0.160.0, v0.167.0
 - **regl** — v2.1.0
-- **Tone.js** — v14.8.15
+- **Tone.js** — v14.8.15, v15.0.4
 - **Paper.js** — v0.12.15
 - **Babylon.js** — v5.0.0, v6.36.0
 - **A-Frame** — v1.2.0, v1.5.0
