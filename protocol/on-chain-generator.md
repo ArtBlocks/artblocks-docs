@@ -12,11 +12,12 @@ The Generator builds an HTML document that includes, in order:
 
 1. CSS styles for full-viewport canvas rendering
 2. The `tokenData` object injection
-3. Script tags for any Dependency Registry libraries a FLEX project adds as external asset dependencies
-4. The project's library (p5.js, Three.js, etc.). When the library is on chain, the generator inlines its gzip-compressed ABX FS file; otherwise it adds a script tag for the library's preferred CDN. Module-based libraries are reached through an import map (see below).
-5. A small script that decompresses inlined libraries before anything else runs
-6. A `<canvas>` element (for vanilla JS projects)
-7. The artist's on-chain project script
+3. The [IPFS gateway fallback](#ipfs-gateway-fallback) script, when the token's core contract is an Engine Flex contract that sets a preferred IPFS gateway
+4. Script tags for any Dependency Registry libraries a FLEX project adds as external asset dependencies
+5. The project's library (p5.js, Three.js, etc.). When the library is on chain, the generator inlines its gzip-compressed ABX FS file; otherwise it adds a script tag for the library's preferred CDN. Module-based libraries are reached through an import map (see below).
+6. A small script that decompresses inlined libraries before anything else runs
+7. A `<canvas>` element (for vanilla JS projects)
+8. The artist's on-chain project script
 
 The resulting HTML looks roughly like:
 
@@ -88,6 +89,8 @@ let tokenData = {
 }
 ```
 
+`preferredIPFSGateway` is present whenever the token's contract sets a preferred IPFS gateway, even if the project has no external assets.
+
 ### Dependency Types
 
 | `dependency_type` | Description |
@@ -98,6 +101,17 @@ let tokenData = {
 | `"ART_BLOCKS_DEPENDENCY_REGISTRY"` | A library registered in the Dependency Registry. Injected as a `<script>` tag automatically — `data` is null; no manual fetch required. |
 
 For a practical, artist-facing walkthrough of defining IPFS/Arweave CIDs, configuring preferred gateway URLs, and uploading assets, see [Decentralized Storage Assets](/creator-onboarding/artists/flex-assets/).
+
+### IPFS Gateway Fallback
+
+When a token's core contract is an Engine Flex contract that sets a preferred IPFS gateway, the generator adds a small script right after `tokenData`. If a request for an IPFS URL fails, for example because a gateway written into the project script has gone offline or restricts access, the script requests the same path once more from `tokenData.preferredIPFSGateway`. A CID identifies the content, so any gateway that serves it returns the same bytes.
+
+- It retries `fetch` requests (`GET` and `HEAD`) and `img`, `audio` and `video` elements, including elements written in markup.
+- It only touches IPFS URLs, either a `/ipfs/<cid>…` path or a `<cid>.ipfs.<host>` subdomain, and only uses the contract's gateway if it is an `https` URL.
+- It never retries a `<script>`, an `import()` or a `<source>` element, so code is never loaded from the fallback gateway.
+- The project sees only the final outcome. If the retry fails too, the project gets the original response or error.
+
+The fallback does not check responses against their CIDs, so the contract's gateway is trusted for the data it serves. Scripts should still build IPFS URLs from `tokenData.preferredIPFSGateway` rather than hard-coding a gateway. Both the on-chain generator and the hosted generator include the fallback.
 
 ### Module-Based Libraries (Three.js v0.161+)
 
@@ -123,7 +137,7 @@ The [Art Blocks On-Chain Generator](https://etherscan.io/address/0x953D288708bB7
 
 Previously, viewing an Art Blocks piece required a centralized generator service to assemble the HTML. The on-chain generator removes that dependency: anyone can retrieve any Art Blocks artwork with a single call to the smart contract — no servers required.
 
-Fourteen libraries in the Dependency Registry are stored on chain as ABX FS files, including every library used by the first 500 Art Blocks projects, so those projects render from the blockchain alone. The [supported versions table](#supported-script-types--dependency-versions) shows which versions are on chain.
+Sixteen libraries in the Dependency Registry are stored on chain as ABX FS files, including every library used by the first 500 Art Blocks projects, so those projects render from the blockchain alone. The [supported versions table](#supported-script-types--dependency-versions) shows which versions are on chain.
 
 ### How It Works
 
@@ -164,6 +178,8 @@ Call `getOnChainStatus` with the core contract and project ID. It returns three 
 | `injectsDecentralizedStorageNetworkAssets` | The project loads IPFS or Arweave assets (Engine Flex). |
 | `hasOffChainFlexDepRegDependencies` | The project adds a Dependency Registry library as a Flex asset that is not on chain. |
 
+These values describe the project's library and its declared Flex assets. The generator cannot see URLs that a project script builds itself, so a script that loads content from the network reports `dependencyFullyOnChain` all the same.
+
 ---
 
 ## Supported Script Types & Dependency Versions
@@ -173,10 +189,10 @@ The project's script type and dependency version are set in the Art Blocks Creat
 | Script Type | Library | Versions | On chain | Notes |
 |---|---|---|---|---|
 | `js` | None (vanilla) | — | Nothing to load | Canvas API, raw WebGL, SVG |
-| `p5js` | p5.js | 1.0.0, 1.9.0, 1.11.11 | 1.0.0, 1.9.0 | `setup()` and `draw()` called automatically |
+| `p5js` | p5.js | 1.0.0, 1.9.0, 1.11.11 | All | `setup()` and `draw()` called automatically |
 | `threejs` | Three.js | 0.124.0, 0.160.0, 0.167.0 | All | v0.161+ uses ES module import maps |
 | `regl` | regl | 2.1.0 | All | WebGL wrapper |
-| `tonejs` | Tone.js | 14.8.15 | All | Audio synthesis |
+| `tonejs` | Tone.js | 14.8.15, 15.0.4 | All | Audio synthesis |
 | `svg` | None | — | Nothing to load | SVG-based output |
 | `paperjs` | Paper.js | 0.12.15 | All | Vector graphics |
 | `zdog` | Zdog | 1.1.2 | All | Pseudo-3D illustration |

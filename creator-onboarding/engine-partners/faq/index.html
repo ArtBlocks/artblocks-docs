@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850582495829">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851195807825">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -41,11 +41,11 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../../favicon.ico" />
-    <link href="../../../resources/css/retype.css?v=4.6.0.850582495829" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.851195807825" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.850582495829" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.851195807825" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.850582495829" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.851195807825" data-turbo-eval="false" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -279,7 +279,7 @@ Yes. The Art Blocks rendering infrastructure (media proxy, generator API) handle
 <p><strong>What is the maximum number of external asset dependencies for Flex projects?</strong>
 There is no hard cap, but performance considerations apply. Fetching many external assets at render time increases load time. Test with your specific configuration.</p>
 <p><strong>How do I update my contract&#x27;s preferred IPFS or Arweave gateway?</strong>
-Contact the Art Blocks team. Gateway updates are applied at the contract level by Art Blocks, and apply to every project on that contract. For concrete examples of how CIDs and gateway URLs combine into a final asset URL, see <a href="../../artists/flex-assets/#cids-and-gateways-in-practice">Decentralized Storage Assets</a>.</p>
+Contact the Art Blocks team. Gateway updates are applied at the contract level by Art Blocks, and apply to every project on that contract. The generator also retries failed IPFS data requests at this gateway for every project on the contract (see <a href="../../../protocol/on-chain-generator/#ipfs-gateway-fallback">IPFS Gateway Fallback</a>), so keep it public and working. For concrete examples of how CIDs and gateway URLs combine into a final asset URL, see <a href="../../artists/flex-assets/#cids-and-gateways-in-practice">Decentralized Storage Assets</a>.</p>
 <p><strong>Can artists update their royalty configuration after launch?</strong>
 Yes, royalty configuration (artist splits, additional payees) can be updated up until the project is locked. On V3.2+ contracts using 0xSplits, changing splits requires deploying a new splitter contract. Contact Art Blocks if the artist royalty wallet needs to be updated post-launch.</p>
 <p><strong>What is <code translate="no" v-pre>autoApproveArtistSplitProposals</code> and how do I set it?</strong>

@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850582495829">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851195807825">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -41,12 +41,12 @@
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
     <link id="retype-favicon" rel="icon" href="../../../favicon.ico" />
-    <link href="../../../resources/css/retype.css?v=4.6.0.850582495829" rel="stylesheet">
+    <link href="../../../resources/css/retype.css?v=4.6.0.851195807825" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.850582495829" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../../resources/js/config.js?v=4.6.0.851195807825" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.850582495829" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.850582495829" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../../resources/js/lunr.js?v=4.6.0.851195807825" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../../resources/js/prism.js?v=4.6.0.851195807825" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -335,6 +335,7 @@
     </div>
 </div>
 <p>The preferred gateways are configured <strong>at the contract level</strong> by the Engine admin — not per-project or per-asset. Every project on a given Engine Flex contract shares the same preferred IPFS and Arweave gateways. If you&#x27;re an artist and need a gateway changed, contact your Engine partner or the Art Blocks team; if you&#x27;re an Engine partner, see the <a href="../../engine-partners/faq/#technical">Engine Partner FAQ</a> for how to request a change.</p>
+<p>If a request for an IPFS URL fails, the generator retries it once at the contract&#x27;s preferred IPFS gateway, for data only, never for scripts. See <a href="../../../protocol/on-chain-generator/#ipfs-gateway-fallback">IPFS Gateway Fallback</a>. Don&#x27;t rely on it: build IPFS URLs from <code translate="no" v-pre>tokenData.preferredIPFSGateway</code> rather than hard-coding a gateway.</p>
 <hr>
 <h2 id="accessing-flex-assets-in-your-script">Accessing Flex Assets in Your Script</h2>
 <p>External assets are injected into <code translate="no" v-pre>tokenData.externalAssetDependencies</code>, alongside <code translate="no" v-pre>tokenData.preferredIPFSGateway</code> and <code translate="no" v-pre>tokenData.preferredArweaveGateway</code>. Access them like this:</p>

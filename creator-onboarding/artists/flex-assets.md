@@ -68,6 +68,8 @@ Watch the trailing slash. `https://arweave.net` (no slash) concatenated with a t
 
 The preferred gateways are configured **at the contract level** by the Engine admin — not per-project or per-asset. Every project on a given Engine Flex contract shares the same preferred IPFS and Arweave gateways. If you're an artist and need a gateway changed, contact your Engine partner or the Art Blocks team; if you're an Engine partner, see the [Engine Partner FAQ](/creator-onboarding/engine-partners/faq/#technical) for how to request a change.
 
+If a request for an IPFS URL fails, the generator retries it once at the contract's preferred IPFS gateway, for data only, never for scripts. See [IPFS Gateway Fallback](/protocol/on-chain-generator/#ipfs-gateway-fallback). Don't rely on it: build IPFS URLs from `tokenData.preferredIPFSGateway` rather than hard-coding a gateway.
+
 ---
 
 ## Accessing Flex Assets in Your Script
